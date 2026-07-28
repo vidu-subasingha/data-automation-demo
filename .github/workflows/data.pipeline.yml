@@ -1,30 +1,29 @@
-name: Data Preparation Pipeline
+name: Data Pipeline
 
 on:
   push:
-    branches: [ "main", "master" ]
-  pull_request:
-    branches: [ "main", "master" ]
   workflow_dispatch:
 
 jobs:
-  run-pipeline:
+  prepare-data:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
+      - name: Check out repository
+        uses: actions/checkout@v5
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
-          python-version: '3.10'
+          python-version: "3.12"
 
-      - name: Install Dependencies
-        run: |
-          python -m pip install --upgrade pip
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+      - name: Install dependencies
+        run: pip install -r requirements.txt
 
-      - name: Run Data Preparation Script
+      - name: Run data cleaning pipeline
+        run: python prepare_data.py
+
+      - name: Verify processed dataset
         run: |
-          python prepare_data.py # Update this if your main Python script has a different name
+          ls -R data
+          test -f data/processed/customers_clean.csv
